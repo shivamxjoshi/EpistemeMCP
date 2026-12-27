@@ -120,10 +120,8 @@ class StackBridge:
             prefix="epistememcp-epistemeos-"
         )
         store = Path(self._episteme_store.name)
-        graph = graph_module.EpistemicGraph(
-            store / "epistemic_graph.sqlite3",
-            store / "knowledge_graph.json",
-        )
+        graph_path = store / "epistemic_graph.sqlite3"
+        graph_export_path = store / "knowledge_graph.json"
         lab = lab_module.LabSandbox(
             timeout_seconds=3,
             max_memory_mb=128,
@@ -131,7 +129,10 @@ class StackBridge:
             enable_code_verification=True,
         )
         return {
-            "graph": graph,
+            "graph_factory": lambda: graph_module.EpistemicGraph(
+                graph_path,
+                graph_export_path,
+            ),
             "extract_claims": wake_module.extract_claims,
             "LabSandbox": lab,
         }
@@ -296,7 +297,19 @@ class StackBridge:
                         return {"verdict": stance, "mode": "standalone"}
             return {"verdict": "insufficient_evidence", "mode": "standalone"}
 
-        graph = self.episteme_os["graph"]
+        graph = self.episteme_os["graph_factory"]()
+        try:
+            return self._verify_episteme_claim(graph, claim, evidence, source_url)
+        finally:
+            graph.close()
+
+    def _verify_episteme_claim(
+        self,
+        graph: Any,
+        claim: str,
+        evidence: str,
+        source_url: str,
+    ) -> dict[str, str]:
         target = graph.add_claim(claim, source_url, confidence_score=0.5)
         lab_script = evidence.strip()
         if lab_script.casefold().startswith(LAB_SCRIPT_PREFIX):

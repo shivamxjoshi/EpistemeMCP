@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
@@ -129,11 +130,13 @@ def test_live_stack_uses_real_sibling_modules(monkeypatch) -> None:
     )
 
     gathered = server.bridge.crawl_and_moderate("https://example.com/research")
-    verified = server.bridge.verify_claim(
-        "The test result is true",
-        "lab_script:\nassert 1 + 1 == 2",
-        "fixture://lab",
-    )
+    with ThreadPoolExecutor(max_workers=1) as executor:
+        verified = executor.submit(
+            server.bridge.verify_claim,
+            "The test result is true",
+            "lab_script:\nassert 1 + 1 == 2",
+            "fixture://lab",
+        ).result()
     collapsed = server.bridge.evaluate_superposition(
         "Which?",
         ["A", "B"],
