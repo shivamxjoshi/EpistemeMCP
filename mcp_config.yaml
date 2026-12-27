@@ -1,0 +1,11 @@
+server_name: EpistemeMCP
+transport: stdio
+host: 127.0.0.1
+port: 8000
+repo_paths:
+  autotune_webllm: ../AutoTune-WebLLM
+  episteme_os: ../EpistemeOS
+  superpose: ../Superpose
+agent:
+  max_iterations: 3
+  collapse_threshold: 0.75
