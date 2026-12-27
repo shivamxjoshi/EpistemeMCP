@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
@@ -20,6 +21,7 @@ from adapters.stack_bridge import StackBridge
 from agent.orchestrator import AgentOrchestrator
 from config import load_config
 
+LOGGER = logging.getLogger(__name__)
 CONFIG = load_config()
 bridge = StackBridge(CONFIG, Path(__file__).resolve().parent)
 orchestrator = AgentOrchestrator(
@@ -68,7 +70,11 @@ def evaluate_superposition(
 def investigate_and_learn(query: str, hypotheses: list[str]) -> dict[str, Any]:
     """Run the bounded autonomous Observe-to-Collapse investigation loop."""
     global _latest_trace
-    _latest_trace = orchestrator.investigate(query, hypotheses)
+    try:
+        _latest_trace = orchestrator.investigate(query, hypotheses)
+    except Exception:
+        LOGGER.exception("investigate_and_learn failed")
+        raise
     return _latest_trace
 
 
