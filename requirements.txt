@@ -1,5 +1,8 @@
 mcp
 pyyaml
 numpy
+beautifulsoup4==4.12.3
+requests==2.32.3
+trafilatura==1.12.2
 pytest
 ruff

@@ -28,21 +28,12 @@ the standalone bridge never crawls the network or fabricates evidence.
 +----------+ +-----------+ +-------------------+
 ```
 
-The three sibling repositories are optional. `mcp_config.yaml` points to their
-local paths. To connect a repository, add an `epistememcp_adapter.py` file to
-that repository exposing the corresponding typed hook:
-
-```python
-def crawl_and_moderate(topic_or_url: str) -> dict: ...
-def verify_claim(claim: str, evidence: str) -> dict: ...
-def evaluate_superposition(
-    query: str, hypotheses: list[str], evidence: list[dict]
-) -> dict: ...
-```
-
-Each hook is optional; missing repositories or hooks use the deterministic
-standalone engine. Standalone claim verification recognizes only explicit
-`supports: <claim>` / `refutes: <claim>` evidence labels.
+`mcp_config.yaml` points to the sibling repository directories. When present,
+EpistemeMCP imports AutoTune-WebLLM's `WebCrawler` and `Moderator`, EpistemeOS's
+`EpistemicGraph`, `extract_claims`, and restricted `LabSandbox`, and Superpose's
+`StateVector` and `CollapseController` directly. A complete stack reports
+`mode: live_5_repo_stack` in each investigation trace. If a repository
+directory is absent, only that layer uses the deterministic standalone fallback.
 
 ## Quickstart
 

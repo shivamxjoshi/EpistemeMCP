@@ -33,7 +33,13 @@ class AgentOrchestrator:
         """Investigate a query and return state, concise trace, and next question."""
         evidence = list(initial_evidence or [])
         trace: list[dict[str, Any]] = [
-            {"step": "Observe", "query": query, "hypotheses": hypotheses}
+            {
+                "step": "Observe",
+                "query": query,
+                "hypotheses": hypotheses,
+                "mode": self.bridge.mode,
+                "stack": self.bridge.status(),
+            }
         ]
         evaluation = self.bridge.evaluate_superposition(
             query, hypotheses, evidence, self.collapse_threshold
@@ -90,6 +96,8 @@ class AgentOrchestrator:
                 )
             ),
             "iterations": sum(step["step"] == "Gather" for step in trace),
+            "mode": self.bridge.mode,
+            "stack": self.bridge.status(),
         }
 
 
